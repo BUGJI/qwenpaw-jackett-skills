@@ -1,0 +1,10 @@
+# 凭据与运行时文件（永不提交）
+.env
+config.env
+.qbit_sid
+*.local
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
