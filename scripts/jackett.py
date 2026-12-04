@@ -82,6 +82,31 @@ def load_config():
     return cfg
 
 
+def raise_on_torznab_error(xml_text):
+    """Jackett 用 HTTP 200 + <error> 体报告鉴权/参数错误，必须显式检查。
+
+    不检查就会静默变成“空结果”：实测错误 API key 时，`indexers` 打印
+    “没有索引器”、`search` 打印“无结果”，两者都退出码 0，看起来像 Jackett
+    真的没有配置索引器，而不是 key 错了。
+    """
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return
+    if root.tag != 'error':
+        return
+    code = (root.get('code') or '').strip()
+    desc = (root.get('description') or '').strip()
+    low = desc.lower()
+    hint = ''
+    if code in ('100', '101', '102') or 'api key' in low or 'apikey' in low:
+        hint = ('（检查 .env 里的 JACKETT_API_KEY：Jackett WebUI 右上角“API”页获取；'
+                '改完不用重启本脚本）')
+    elif 'configured' in low or 'no indexer' in low:
+        hint = '（Jackett 里没有启用任何索引器，先在 WebUI 添加并启用，再重试）'
+    raise JackettError(f'Jackett 返回错误 {code}: {desc}{hint}')
+
+
 def http_get(cfg, path, params=None, timeout=None, raw=False):
     """GET Jackett API。raw=False 时按 JSON 解析；raw=True 返回 body 文本
     （torznab 端点返回 XML，由调用方解析）。"""
@@ -96,6 +121,7 @@ def http_get(cfg, path, params=None, timeout=None, raw=False):
         with urllib.request.urlopen(req, timeout=t) as resp:
             body = resp.read().decode('utf-8', 'replace')
             if raw:
+                raise_on_torznab_error(body)
                 return body
             return json.loads(body)
     except urllib.error.HTTPError as e:

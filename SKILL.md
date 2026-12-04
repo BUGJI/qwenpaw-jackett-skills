@@ -70,6 +70,11 @@ python3 <qbittorrent_dir>/scripts/qbt.py add --urls "<上面拿到的 Link>" --c
 
 ## 已知坑（实测）
 
+- **鉴权错误是 HTTP 200 + XML `<error>`，不是 4xx**：Jackett 对错误 API key 的 `t=indexers` 请求返回
+  `<?xml ...?><error code="100" description="Invalid API Key" />`，状态码照样 200。
+  早期版本没检查这个体，脚本会把错误当成“空结果”——打印「没有索引器」/「无结果」并退出码 0，
+  看起来像 Jackett 真的没配索引器。现在 `http_get` 会统一拦截 `<error>` 并以退出码 1 报错，
+  错误信息里带修复提示。**以后看到空列表，先确认不是这个坑复发。**
 - **torznab 端点返回 XML**：`indexers`/`caps` 用内置 XML 解析；`search` 走 JSON 端点，正常。
 - **all 搜索偶尔超时**：聚合几十个 tracker 时单个站点无响应会拖慢整体，遇超时先重试一次，或用 `--timeout` 调大。
 - **Size 可能异常**：个别 tracker（如 HDRTorrent）返回的 Size 字段是坏数据（显示成千万 TB），属数据源问题，以 Seeders 为准。
