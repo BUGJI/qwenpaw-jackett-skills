@@ -116,7 +116,7 @@ def http_get(cfg, path, params=None, timeout=None, raw=False):
         q.update(params)
     url = base + '?' + urllib.parse.urlencode(q)
     t = timeout if timeout is not None else int(cfg.get('JACKETT_TIMEOUT', 90))
-    req = urllib.request.Request(url, headers={'User-Agent': 'qwenpaw-jackett-skill/1.0'})
+    req = urllib.request.Request(url, headers={'User-Agent': 'agent-skill-jackett/1.0'})
     try:
         with urllib.request.urlopen(req, timeout=t) as resp:
             body = resp.read().decode('utf-8', 'replace')

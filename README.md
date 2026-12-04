@@ -1,6 +1,9 @@
 # qwenpaw-jackett-skills
 
-QwenPaw agent 的 **Jackett 种子聚合搜索** skill。通过 Jackett Web API 聚合搜索所有已配置的 BT 索引器：按关键词/分类/IMDb 搜索，列出索引器/分类，输出磁力/下载链接（可直接交给 qBittorrent 下载）。
+> 与宿主无关：只在 QwenPaw 上开发/验证过，但脚本不依赖任何 agent SDK，
+> 拷到任何支持 Agent Skills 约定的宿主（DeepSeek Harness、Claude Code、Codex 等）都能用。
+
+**Jackett 种子聚合搜索** skill，与宿主无关。通过 Jackett Web API 聚合搜索所有已配置的 BT 索引器：按关键词/分类/IMDb 搜索，列出索引器/分类，输出磁力/下载链接（可直接交给 qBittorrent 下载）。
 
 纯 Python 标准库（urllib + xml）实现，**零第三方依赖**，输出 JSON。
 
@@ -11,13 +14,18 @@ QwenPaw agent 的 **Jackett 种子聚合搜索** skill。通过 Jackett Web API 
 
 ## 安装
 
-把仓库根目录复制到 QwenPaw 工作区的 `skills/` 下：
+本仓库是一个**与宿主无关**的 Agent Skill 包：`SKILL.md` 是指令，`scripts/jackett.py` 是可独立运行的 CLI，
+不 import 任何 agent SDK，核心逻辑只用 Python 标准库。
 
 ```bash
-cp -r qwenpaw-jackett-skills /path/to/qwenpaw/workspaces/default/skills/jackett
+git clone https://github.com/BUGJI/qwenpaw-jackett-skills
+cp -r qwenpaw-jackett-skills ~/skills/jackett          # 目录名用 jackett
 ```
 
-QwenPaw 自动发现并注册（agent 配置里启用 jackett skill 即可）。
+只要宿主支持 Agent Skills 约定（`skills/<name>/SKILL.md`），拷进去即可被发现；
+宿主若要求显式启用，在它的技能/agent 配置里打开这个 skill。
+也可以完全不用 skill 机制，直接 `python3 scripts/jackett.py <子命令>` 当普通命令行工具用。
+
 
 ## 配置
 

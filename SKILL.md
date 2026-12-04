@@ -80,7 +80,7 @@ python3 <qbittorrent_dir>/scripts/qbt.py add --urls "<上面拿到的 Link>" --c
 - **Size 可能异常**：个别 tracker（如 HDRTorrent）返回的 Size 字段是坏数据（显示成千万 TB），属数据源问题，以 Seeders 为准。
 - 有的索引器不返回磁力链接（`MagnetUri` 为空），但 `Link` 一定可用。
 - 搜索关键词为空时部分索引器会报错或返回空，`--imdb` 单独搜索时关键词传空串即可。
-- 写文件不要用 bash heredoc（会写出空文件），用 `write_file`/`edit_file`。
+- 写文件优先用宿主提供的写文件工具；若用 bash heredoc，某些宿主/终端会写出空文件，写完务必回读校验。
 
 ## 故障排查
 
